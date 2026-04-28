@@ -1,0 +1,133 @@
+[2025-08-20 18:04:19] Пользователь ID: 2 - Запрос данных пользователя | Данные: user_id (integer) = 2, sql (string) = SELECT id, username, avatar, user_root FROM users WHERE id = 2
+[2025-08-20 18:04:19] Пользователь ID: 2 - Данные пользователя получены | Данные: user_id (integer) = 2, username (string) = Alexey, has_avatar (boolean) = 1, is_admin (boolean) = 
+[2025-08-20 18:04:19] Пользователь ID: 2 - Запрос списка заявок | Данные: sql (string) = 
+    SELECT pr.*, u.username, u.avatar as user_avatar 
+    FROM pet_requests pr
+    JOIN users u ON pr.user_id = u.id
+ ORDER BY pr.created_at DESC, selected_pet_type (string) = all
+[2025-08-20 18:04:19] Пользователь ID: 2 - Заявки получены | Данные: count (integer) = 3
+[2025-08-20 18:04:19] Пользователь ID: 2 - Запрос данных пользователя | Данные: user_id (integer) = 2, sql (string) = SELECT id, username, avatar, user_root FROM users WHERE id = 2
+[2025-08-20 18:04:19] Пользователь ID: 2 - Данные пользователя получены | Данные: user_id (integer) = 2, username (string) = Alexey, has_avatar (boolean) = 1, is_admin (boolean) = 
+[2025-08-20 18:04:19] Пользователь ID: 2 - Запрос списка заявок | Данные: sql (string) = 
+    SELECT pr.*, u.username, u.avatar as user_avatar 
+    FROM pet_requests pr
+    JOIN users u ON pr.user_id = u.id
+ ORDER BY pr.created_at DESC, selected_pet_type (string) = all
+[2025-08-20 18:04:19] Пользователь ID: 2 - Заявки получены | Данные: count (integer) = 3
+[2025-08-20 18:04:39] Пользователь ID: 2 - Запрос данных пользователя | Данные: user_id (integer) = 2, sql (string) = SELECT id, username, avatar, user_root FROM users WHERE id = 2
+[2025-08-20 18:04:39] Пользователь ID: 2 - Данные пользователя получены | Данные: user_id (integer) = 2, username (string) = Alexey, has_avatar (boolean) = 1, is_admin (boolean) = 
+[2025-08-20 18:04:39] Пользователь ID: 2 - Начало создания заявки | Данные: address (string) = С, start_date (string) = 2025-08-20, end_date (string) = 2025-10-24, pet_type (string) = dog, pet_weight (double) = 12, pet_breed (string) = Католик, pet_age (integer) = 12, custom_price (integer) = 0, price (integer) = 1000
+[2025-08-20 18:04:39] Пользователь ID: 2 - Фото питомца загружено | Данные: file_path (string) = uploads/pet_photos/pet_2_1755713079.png, file_size (integer) = 271185, file_type (string) = image/png
+[2025-08-20 18:04:39] Пользователь ID: 2 - Выполнение SQL запроса | Данные: sql (string) = INSERT INTO pet_requests (user_id, address, start_date, end_date, pet_type, pet_weight, pet_breed, pet_age, price, custom_price, pet_photo) VALUES (2, 'С', '2025-08-20', '2025-10-24', 'dog', 12, 'Католик', 12, 1000, 0, 'uploads/pet_photos/pet_2_1755713079.png'), param_types (string) = issssddisis
+[2025-08-20 18:04:39] Пользователь ID: 2 - Заявка успешно создана | Данные: request_id (integer) = 11, affected_rows (integer) = 1
+[2025-08-20 18:04:39] Пользователь ID: 2 - Запрос данных пользователя | Данные: user_id (integer) = 2, sql (string) = SELECT id, username, avatar, user_root FROM users WHERE id = 2
+[2025-08-20 18:04:39] Пользователь ID: 2 - Данные пользователя получены | Данные: user_id (integer) = 2, username (string) = Alexey, has_avatar (boolean) = 1, is_admin (boolean) = 
+[2025-08-20 18:04:39] Пользователь ID: 2 - Запрос списка заявок | Данные: sql (string) = 
+    SELECT pr.*, u.username, u.avatar as user_avatar 
+    FROM pet_requests pr
+    JOIN users u ON pr.user_id = u.id
+ ORDER BY pr.created_at DESC, selected_pet_type (string) = all
+[2025-08-20 18:04:39] Пользователь ID: 2 - Заявки получены | Данные: count (integer) = 4
+[2025-08-20 18:04:41] Пользователь ID: 2 - Запрос данных пользователя | Данные: user_id (integer) = 2, sql (string) = SELECT id, username, avatar, user_root FROM users WHERE id = 2
+[2025-08-20 18:04:41] Пользователь ID: 2 - Данные пользователя получены | Данные: user_id (integer) = 2, username (string) = Alexey, has_avatar (boolean) = 1, is_admin (boolean) = 
+[2025-08-20 18:04:41] Пользователь ID: 2 - Запрос списка заявок | Данные: sql (string) = 
+    SELECT pr.*, u.username, u.avatar as user_avatar 
+    FROM pet_requests pr
+    JOIN users u ON pr.user_id = u.id
+ ORDER BY pr.created_at DESC, selected_pet_type (string) = all
+[2025-08-20 18:04:41] Пользователь ID: 2 - Заявки получены | Данные: count (integer) = 4
+[2025-08-20 18:11:32] Пользователь ID: 2 - Запрос данных пользователя | Данные: user_id (integer) = 2, sql (string) = SELECT id, username, avatar, user_root FROM users WHERE id = 2
+[2025-08-20 18:11:32] Пользователь ID: 2 - Данные пользователя получены | Данные: user_id (integer) = 2, username (string) = Alexey, has_avatar (boolean) = 1, is_admin (boolean) = 
+[2025-08-20 18:11:32] Пользователь ID: 2 - Запрос списка заявок | Данные: sql (string) = 
+    SELECT pr.*, u.username, u.avatar as user_avatar 
+    FROM pet_requests pr
+    JOIN users u ON pr.user_id = u.id
+ ORDER BY pr.created_at DESC, selected_pet_type (string) = all
+[2025-08-20 18:11:32] Пользователь ID: 2 - Заявки получены | Данные: count (integer) = 4
+[2025-08-20 18:11:32] Пользователь ID: 2 - Запрос данных пользователя | Данные: user_id (integer) = 2, sql (string) = SELECT id, username, avatar, user_root FROM users WHERE id = 2
+[2025-08-20 18:11:32] Пользователь ID: 2 - Данные пользователя получены | Данные: user_id (integer) = 2, username (string) = Alexey, has_avatar (boolean) = 1, is_admin (boolean) = 
+[2025-08-20 18:11:32] Пользователь ID: 2 - Запрос списка заявок | Данные: sql (string) = 
+    SELECT pr.*, u.username, u.avatar as user_avatar 
+    FROM pet_requests pr
+    JOIN users u ON pr.user_id = u.id
+ ORDER BY pr.created_at DESC, selected_pet_type (string) = all
+[2025-08-20 18:11:32] Пользователь ID: 2 - Заявки получены | Данные: count (integer) = 4
+[2025-08-20 18:11:51] Пользователь ID: 2 - Запрос данных пользователя | Данные: user_id (integer) = 2, sql (string) = SELECT id, username, avatar, user_root FROM users WHERE id = 2
+[2025-08-20 18:11:51] Пользователь ID: 2 - Данные пользователя получены | Данные: user_id (integer) = 2, username (string) = Alexey, has_avatar (boolean) = 1, is_admin (boolean) = 
+[2025-08-20 18:11:51] Пользователь ID: 2 - Начало создания заявки | Данные: address (string) = С, start_date (string) = 2025-08-20, end_date (string) = 2025-08-28, pet_type (string) = cat, pet_weight (double) = 11, pet_breed (string) = 123123123, pet_age (integer) = 12, custom_price (integer) = 0, price (integer) = 1000
+[2025-08-20 18:11:51] Пользователь ID: 2 - Фото питомца загружено | Данные: file_path (string) = uploads/pet_photos/pet_2_1755713511.png, file_size (integer) = 271185, file_type (string) = image/png
+[2025-08-20 18:11:51] Пользователь ID: 2 - Выполнение SQL запроса | Данные: sql (string) = INSERT INTO pet_requests (user_id, address, start_date, end_date, pet_type, pet_weight, pet_breed, pet_age, price, custom_price, pet_photo) VALUES (2, 'С', '2025-08-20', '2025-08-28', 'cat', 11, '123123123', 12, 1000, 0, 'uploads/pet_photos/pet_2_1755713511.png'), param_types (string) = issssddisis
+[2025-08-20 18:11:51] Пользователь ID: 2 - Заявка успешно создана | Данные: request_id (integer) = 12, affected_rows (integer) = 1
+[2025-08-20 18:11:51] Пользователь ID: 2 - Запрос данных пользователя | Данные: user_id (integer) = 2, sql (string) = SELECT id, username, avatar, user_root FROM users WHERE id = 2
+[2025-08-20 18:11:51] Пользователь ID: 2 - Данные пользователя получены | Данные: user_id (integer) = 2, username (string) = Alexey, has_avatar (boolean) = 1, is_admin (boolean) = 
+[2025-08-20 18:11:51] Пользователь ID: 2 - Запрос списка заявок | Данные: sql (string) = 
+    SELECT pr.*, u.username, u.avatar as user_avatar 
+    FROM pet_requests pr
+    JOIN users u ON pr.user_id = u.id
+ ORDER BY pr.created_at DESC, selected_pet_type (string) = all
+[2025-08-20 18:11:51] Пользователь ID: 2 - Заявки получены | Данные: count (integer) = 5
+[2025-08-20 18:11:52] Пользователь ID: 2 - Запрос данных пользователя | Данные: user_id (integer) = 2, sql (string) = SELECT id, username, avatar, user_root FROM users WHERE id = 2
+[2025-08-20 18:11:52] Пользователь ID: 2 - Данные пользователя получены | Данные: user_id (integer) = 2, username (string) = Alexey, has_avatar (boolean) = 1, is_admin (boolean) = 
+[2025-08-20 18:11:52] Пользователь ID: 2 - Запрос списка заявок | Данные: sql (string) = 
+    SELECT pr.*, u.username, u.avatar as user_avatar 
+    FROM pet_requests pr
+    JOIN users u ON pr.user_id = u.id
+ ORDER BY pr.created_at DESC, selected_pet_type (string) = all
+[2025-08-20 18:11:52] Пользователь ID: 2 - Заявки получены | Данные: count (integer) = 5
+[2025-08-20 18:13:30] Пользователь ID: 2 - Запрос данных пользователя | Данные: user_id (integer) = 2, sql (string) = SELECT id, username, avatar, user_root FROM users WHERE id = 2
+[2025-08-20 18:13:30] Пользователь ID: 2 - Данные пользователя получены | Данные: user_id (integer) = 2, username (string) = Alexey, has_avatar (boolean) = 1, is_admin (boolean) = 
+[2025-08-20 18:13:30] Пользователь ID: 2 - Запрос списка заявок | Данные: sql (string) = 
+    SELECT pr.*, u.username, u.avatar as user_avatar 
+    FROM pet_requests pr
+    JOIN users u ON pr.user_id = u.id
+ ORDER BY pr.created_at DESC, selected_pet_type (string) = all
+[2025-08-20 18:13:30] Пользователь ID: 2 - Заявки получены | Данные: count (integer) = 5
+[2025-08-20 18:13:30] Пользователь ID: 2 - Запрос данных пользователя | Данные: user_id (integer) = 2, sql (string) = SELECT id, username, avatar, user_root FROM users WHERE id = 2
+[2025-08-20 18:13:30] Пользователь ID: 2 - Данные пользователя получены | Данные: user_id (integer) = 2, username (string) = Alexey, has_avatar (boolean) = 1, is_admin (boolean) = 
+[2025-08-20 18:13:30] Пользователь ID: 2 - Запрос списка заявок | Данные: sql (string) = 
+    SELECT pr.*, u.username, u.avatar as user_avatar 
+    FROM pet_requests pr
+    JOIN users u ON pr.user_id = u.id
+ ORDER BY pr.created_at DESC, selected_pet_type (string) = all
+[2025-08-20 18:13:30] Пользователь ID: 2 - Заявки получены | Данные: count (integer) = 5
+[2025-08-20 18:13:49] Пользователь ID: 2 - Запрос данных пользователя | Данные: user_id (integer) = 2, sql (string) = SELECT id, username, avatar, user_root FROM users WHERE id = 2
+[2025-08-20 18:13:49] Пользователь ID: 2 - Данные пользователя получены | Данные: user_id (integer) = 2, username (string) = Alexey, has_avatar (boolean) = 1, is_admin (boolean) = 
+[2025-08-20 18:13:49] Пользователь ID: 2 - Начало создания заявки | Данные: address (string) = Сыкы, start_date (string) = 2025-08-22, end_date (string) = 2025-09-05, pet_type (string) = dog, pet_weight (double) = 12, pet_breed (string) = Католик, pet_age (integer) = 121212, custom_price (integer) = 0, price (integer) = 1000
+[2025-08-20 18:13:49] Пользователь ID: 2 - Фото питомца загружено | Данные: file_path (string) = uploads/pet_photos/pet_2_1755713629.png, file_size (integer) = 168212, file_type (string) = image/png
+[2025-08-20 18:13:49] Пользователь ID: 2 - Выполнение SQL запроса | Данные: sql (string) = INSERT INTO pet_requests (user_id, address, start_date, end_date, pet_type, pet_weight, pet_breed, pet_age, price, custom_price, pet_photo) VALUES (2, 'Сыкы', '2025-08-22', '2025-09-05', 'dog', 12, 'Католик', 121212, 1000, 0, 'uploads/pet_photos/pet_2_1755713629.png'), param_types (string) = issssddisis
+[2025-08-20 18:13:49] Пользователь ID: 2 - Заявка успешно создана | Данные: request_id (integer) = 13, affected_rows (integer) = 1
+[2025-08-20 18:13:49] Пользователь ID: 2 - Запрос данных пользователя | Данные: user_id (integer) = 2, sql (string) = SELECT id, username, avatar, user_root FROM users WHERE id = 2
+[2025-08-20 18:13:49] Пользователь ID: 2 - Данные пользователя получены | Данные: user_id (integer) = 2, username (string) = Alexey, has_avatar (boolean) = 1, is_admin (boolean) = 
+[2025-08-20 18:13:49] Пользователь ID: 2 - Запрос списка заявок | Данные: sql (string) = 
+    SELECT pr.*, u.username, u.avatar as user_avatar 
+    FROM pet_requests pr
+    JOIN users u ON pr.user_id = u.id
+ ORDER BY pr.created_at DESC, selected_pet_type (string) = all
+[2025-08-20 18:13:49] Пользователь ID: 2 - Заявки получены | Данные: count (integer) = 6
+[2025-08-20 18:13:50] Пользователь ID: 2 - Запрос данных пользователя | Данные: user_id (integer) = 2, sql (string) = SELECT id, username, avatar, user_root FROM users WHERE id = 2
+[2025-08-20 18:13:50] Пользователь ID: 2 - Данные пользователя получены | Данные: user_id (integer) = 2, username (string) = Alexey, has_avatar (boolean) = 1, is_admin (boolean) = 
+[2025-08-20 18:13:50] Пользователь ID: 2 - Запрос списка заявок | Данные: sql (string) = 
+    SELECT pr.*, u.username, u.avatar as user_avatar 
+    FROM pet_requests pr
+    JOIN users u ON pr.user_id = u.id
+ ORDER BY pr.created_at DESC, selected_pet_type (string) = all
+[2025-08-20 18:13:50] Пользователь ID: 2 - Заявки получены | Данные: count (integer) = 6
+[2025-08-20 18:14:33] Пользователь ID: 2 - Запрос данных пользователя | Данные: user_id (integer) = 2, sql (string) = SELECT id, username, avatar, user_root FROM users WHERE id = 2
+[2025-08-20 18:14:33] Пользователь ID: 2 - Данные пользователя получены | Данные: user_id (integer) = 2, username (string) = Alexey, has_avatar (boolean) = 1, is_admin (boolean) = 
+[2025-08-20 18:14:33] Пользователь ID: 2 - Запрос списка заявок | Данные: sql (string) = 
+    SELECT pr.*, u.username, u.avatar as user_avatar 
+    FROM pet_requests pr
+    JOIN users u ON pr.user_id = u.id
+ ORDER BY pr.created_at DESC, selected_pet_type (string) = all
+[2025-08-20 18:14:33] Пользователь ID: 2 - Заявки получены | Данные: count (integer) = 6
+[2025-08-20 18:15:42] Пользователь ID: 2 - Запрос данных пользователя | Данные: user_id (integer) = 2, sql (string) = SELECT id, username, avatar, user_root FROM users WHERE id = 2
+[2025-08-20 18:15:42] Пользователь ID: 2 - Данные пользователя получены | Данные: user_id (integer) = 2, username (string) = Alexey, has_avatar (boolean) = 1, is_admin (boolean) = 
+[2025-08-20 18:15:42] Пользователь ID: 2 - Попытка удаления заявки | Данные: request_id (integer) = 0
+[2025-08-20 18:15:42] Пользователь ID: 2 - Запрос данных пользователя | Данные: user_id (integer) = 2, sql (string) = SELECT id, username, avatar, user_root FROM users WHERE id = 2
+[2025-08-20 18:15:42] Пользователь ID: 2 - Данные пользователя получены | Данные: user_id (integer) = 2, username (string) = Alexey, has_avatar (boolean) = 1, is_admin (boolean) = 
+[2025-08-20 18:15:42] Пользователь ID: 2 - Запрос списка заявок | Данные: sql (string) = 
+    SELECT pr.*, u.username, u.avatar as user_avatar 
+    FROM pet_requests pr
+    JOIN users u ON pr.user_id = u.id
+ ORDER BY pr.created_at DESC, selected_pet_type (string) = all
+[2025-08-20 18:15:42] Пользователь ID: 2 - Заявки получены | Данные: count (integer) = 6
