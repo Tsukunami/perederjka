@@ -9,6 +9,33 @@ if (!isset($_SESSION['user_id'])) {
 
 require_once 'db_config.php';
 
+// Моковые данные пользователя
+$mock_user = [
+    'user_id' => 1,
+    'username' => 'Иван Петров',
+    'email' => 'ivan@example.com',
+    'avatar' => null,
+    'user_type_holder' => 1,
+    'balance' => 1500.00
+];
+
+// Инициализация баланса в сессии, если его нет
+if (!isset($_SESSION['user_balance'])) {
+    $_SESSION['user_balance'] = $mock_user['balance'];
+}
+
+// Обработка пополнения баланса
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_balance'])) {
+    $amount = floatval($_POST['amount']);
+    
+    if ($amount > 0) {
+        $_SESSION['user_balance'] += $amount;
+        $success_message = "Баланс успешно пополнен на " . number_format($amount, 2) . " ₽";
+    } else {
+        $error_message = "Пожалуйста, введите корректную сумму";
+    }
+}
+
 try {
     $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
     
@@ -23,6 +50,14 @@ try {
     $stmt->bind_result($username, $email, $avatar, $user_type_holder);
     $stmt->fetch();
     $stmt->close();
+
+    // Используем моковые данные, если запрос не вернул результаты
+    if (!$username) {
+        $username = $mock_user['username'];
+        $email = $mock_user['email'];
+        $avatar = $mock_user['avatar'];
+        $user_type_holder = $mock_user['user_type_holder'];
+    }
 
     // Обработка удаления заявки пользователя
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_request'])) {
@@ -325,6 +360,58 @@ try {
             color: #6c757d;
             margin-top: 0.5rem;
         }
+        .balance-card {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+        .balance-amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .balance-label {
+            font-size: 1rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn-add-balance {
+            background-color: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            transition: all 0.3s;
+        }
+        .btn-add-balance:hover {
+            background-color: white;
+            color: #28a745;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .modal-header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+        .amount-preset {
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid #dee2e6;
+        }
+        .amount-preset:hover {
+            border-color: #28a745;
+            background-color: #f0f9f4;
+        }
+        .amount-preset.active {
+            border-color: #28a745;
+            background-color: #28a745;
+            color: white;
+        }
     </style>
 </head>
 <body>
@@ -391,6 +478,19 @@ try {
                                 <?php else: ?>
                                     <i class="bi bi-person avatar-icon"></i>
                                 <?php endif; ?>
+                            </div>
+                        </div>
+                        
+                        <!-- Карточка баланса -->
+                        <div class="balance-card">
+                            <div class="text-center">
+                                <div class="balance-label">Ваш баланс</div>
+                                <div class="balance-amount mt-2">
+                                    <?php echo number_format($_SESSION['user_balance'], 2); ?> ₽
+                                </div>
+                                <button class="btn btn-add-balance mt-3 px-4 py-2" data-bs-toggle="modal" data-bs-target="#addBalanceModal">
+                                    <i class="bi bi-plus-circle"></i> Пополнить баланс
+                                </button>
                             </div>
                         </div>
                         
@@ -710,6 +810,93 @@ try {
         </div>
     </div>
 
+    <!-- Модальное окно пополнения баланса -->
+    <div class="modal fade" id="addBalanceModal" tabindex="-1" aria-labelledby="addBalanceModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addBalanceModalLabel">
+                        <i class="bi bi-wallet2"></i> Пополнение баланса
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="POST" id="addBalanceForm">
+                    <div class="modal-body">
+                        <div class="mb-4">
+                            <label class="form-label">Текущий баланс:</label>
+                            <div class="fs-4 fw-bold text-success">
+                                <?php echo number_format($_SESSION['user_balance'], 2); ?> ₽
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Выберите сумму или введите свою:</label>
+                            <div class="row g-2 mb-3">
+                                <div class="col-4">
+                                    <button type="button" class="btn amount-preset w-100 py-3" data-amount="500">
+                                        500 ₽
+                                    </button>
+                                </div>
+                                <div class="col-4">
+                                    <button type="button" class="btn amount-preset w-100 py-3" data-amount="1000">
+                                        1 000 ₽
+                                    </button>
+                                </div>
+                                <div class="col-4">
+                                    <button type="button" class="btn amount-preset w-100 py-3" data-amount="2000">
+                                        2 000 ₽
+                                    </button>
+                                </div>
+                                <div class="col-4">
+                                    <button type="button" class="btn amount-preset w-100 py-3" data-amount="3000">
+                                        3 000 ₽
+                                    </button>
+                                </div>
+                                <div class="col-4">
+                                    <button type="button" class="btn amount-preset w-100 py-3" data-amount="5000">
+                                        5 000 ₽
+                                    </button>
+                                </div>
+                                <div class="col-4">
+                                    <button type="button" class="btn amount-preset w-100 py-3" data-amount="10000">
+                                        10 000 ₽
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="amount" class="form-label fw-bold">Введите сумму:</label>
+                            <div class="input-group">
+                                <input type="number" 
+                                       class="form-control form-control-lg" 
+                                       id="amount" 
+                                       name="amount" 
+                                       placeholder="Введите сумму"
+                                       min="1" 
+                                       step="1"
+                                       required>
+                                <span class="input-group-text">₽</span>
+                            </div>
+                            <div class="form-text">Минимальная сумма пополнения: 1 ₽</div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> 
+                            После пополнения баланс обновится автоматически. Средства будут доступны для оплаты услуг.
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                        <button type="submit" name="add_balance" class="btn btn-success btn-lg px-4">
+                            <i class="bi bi-check-circle"></i> Пополнить
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         // Функция копирования номера телефона
@@ -737,6 +924,46 @@ try {
                 }
                 
                 document.body.removeChild(tempTextArea);
+            }
+        });
+        
+        // Обработка выбора предустановленных сумм
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('amount-preset')) {
+                const amount = e.target.getAttribute('data-amount');
+                document.getElementById('amount').value = amount;
+                
+                // Убираем активный класс со всех кнопок
+                document.querySelectorAll('.amount-preset').forEach(function(btn) {
+                    btn.classList.remove('active');
+                });
+                
+                // Добавляем активный класс на выбранную кнопку
+                e.target.classList.add('active');
+            }
+        });
+        
+        // Очистка активной кнопки при ручном вводе суммы
+        document.getElementById('amount').addEventListener('input', function() {
+            document.querySelectorAll('.amount-preset').forEach(function(btn) {
+                btn.classList.remove('active');
+            });
+        });
+        
+        // Валидация формы пополнения
+        document.getElementById('addBalanceForm').addEventListener('submit', function(e) {
+            const amount = parseFloat(document.getElementById('amount').value);
+            
+            if (isNaN(amount) || amount <= 0) {
+                e.preventDefault();
+                alert('Пожалуйста, введите корректную сумму больше 0');
+                return false;
+            }
+            
+            if (amount > 100000) {
+                e.preventDefault();
+                alert('Максимальная сумма пополнения: 100 000 ₽');
+                return false;
             }
         });
         

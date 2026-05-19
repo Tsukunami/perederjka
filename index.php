@@ -97,6 +97,9 @@ $show_city_modal = isset($_SESSION['user_id']) && empty($current_user['city_id']
 // Получаем выбранный тип питомца для фильтрации
 $selected_pet_type = isset($_GET['pet_type']) ? $_GET['pet_type'] : 'all';
 
+// Получаем поисковый запрос
+$search_query = isset($_GET['search']) ? trim($_GET['search']) : '';
+
 // Обработка формы создания заявки
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_request'])) {
     $user_id = $_SESSION['user_id'];
@@ -242,7 +245,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_application'])) 
 }
 }
 
-// Получение всех заявок для отображения с учетом фильтра
+// Получение всех заявок для отображения с учетом фильтров и поиска
+$requests = [];
+$sql = "
+    SELECT pr.*, u.username, u.avatar as user_avatar, u.user_telegram, u.user_number, gc.city_name
+    FROM pet_requests pr
+    JOIN users u ON pr.user_id = u.user_id
+    JOIN geo_city gc ON pr.city_id = gc.city_id
+    WHERE pr.pet_hiden = 0
+";
+
+// Получение всех заявок для отображения с учетом фильтров и поиска
 $requests = [];
 $sql = "
     SELECT pr.*, u.username, u.avatar as user_avatar, u.user_telegram, u.user_number, gc.city_name
@@ -262,6 +275,21 @@ if ($selected_pet_type !== 'all') {
     $sql .= " AND pr.pet_type = '" . $conn->real_escape_string($selected_pet_type) . "'";
 }
 
+// Добавляем условие поиска по ключевому слову (без учета регистра)
+if (!empty($search_query)) {
+    $search_query_escaped = $conn->real_escape_string($search_query);
+    $sql .= " AND (
+        LOWER(pr.pet_breed) LIKE LOWER('%" . $search_query_escaped . "%') 
+        OR LOWER(pr.pet_type) LIKE LOWER('%" . $search_query_escaped . "%') 
+        OR LOWER(pr.pet_weight) LIKE LOWER('%" . $search_query_escaped . "%') 
+        OR LOWER(pr.pet_age) LIKE LOWER('%" . $search_query_escaped . "%') 
+        OR LOWER(pr.pet_adress) LIKE LOWER('%" . $search_query_escaped . "%') 
+        OR LOWER(gc.city_name) LIKE LOWER('%" . $search_query_escaped . "%')
+        OR LOWER(u.username) LIKE LOWER('%" . $search_query_escaped . "%')
+        OR LOWER(pr.price) LIKE LOWER('%" . $search_query_escaped . "%')
+    )";
+}
+
 $sql .= " ORDER BY pr.created_at DESC";
 
 $result = $conn->query($sql);
@@ -270,6 +298,17 @@ if ($result && $result->num_rows > 0) {
     while ($row = $result->fetch_assoc()) {
         $requests[] = $row;
     }
+}
+
+// Формируем URL для сохранения параметров поиска при фильтрации
+$filter_base_url = 'index.php?';
+$url_params = [];
+if (!empty($search_query)) {
+    $url_params[] = 'search=' . urlencode($search_query);
+}
+$filter_base_url .= implode('&', $url_params);
+if (!empty($url_params)) {
+    $filter_base_url .= '&';
 }
 
 $conn->close();
@@ -429,6 +468,59 @@ $conn->close();
         .autocomplete-active {
             background-color: #28a745 !important;
             color: #ffffff;
+        }
+        
+        /* Стили для поисковой строки */
+        .search-box {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+        .search-box .form-control {
+            border-radius: 25px;
+            padding-left: 45px;
+            padding-right: 45px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+        .search-box .form-control:focus {
+            border-color: #28a745;
+            box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+        }
+        .search-box .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+            z-index: 10;
+        }
+        .search-box .clear-search {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+            z-index: 10;
+            cursor: pointer;
+            display: none;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+        .search-box .clear-search:hover {
+            color: #dc3545;
+        }
+        .search-results-info {
+            background-color: #f0f9f4;
+            border-left: 4px solid #28a745;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+        .highlight {
+            background-color: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 3px;
         }
     </style>
 </head>
@@ -707,7 +799,7 @@ if (!isset($_SESSION['hero_image_num'])) {
 $randomNumber = $_SESSION['hero_image_num'];
 ?>
 
-<!-- Герой-секция с кнопкой создания заявки -->
+<!-- Герой-секция с кнопкой создания заявки и поиском -->
 <section class="hero-section py-5 bg-light" style="
     background-image: url('hero/<?php echo $randomNumber; ?>.jpg');
     background-size: cover;
@@ -721,6 +813,34 @@ $randomNumber = $_SESSION['hero_image_num'];
     <div class="container text-center py-4 position-relative" style="z-index: 1;">
         <h1 class="display-5 fw-bold mb-4 text-white">Надежная передержка для ваших питомцев</h1>
         <p class="lead mb-5 text-white">Найдите проверенных ситтеров или предложите свои услуги по передержке животных</p>
+        
+        <!-- Поисковая строка -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-md-8 col-lg-6">
+                <form method="GET" action="index.php" id="searchForm">
+                    <div class="search-box">
+                        <i class="bi bi-search search-icon"></i>
+                        <input type="text" 
+                               class="form-control form-control-lg" 
+                               name="search" 
+                               placeholder="Поиск по породе, городу, типу животного..." 
+                               value="<?= htmlspecialchars($search_query) ?>"
+                               id="searchInput"
+                               autocomplete="off">
+                        <button type="button" class="clear-search" id="clearSearch" style="<?= !empty($search_query) ? 'display: block;' : '' ?>">
+                            <i class="bi bi-x-circle"></i>
+                        </button>
+                    </div>
+                    <?php if ($selected_pet_type !== 'all'): ?>
+                        <input type="hidden" name="pet_type" value="<?= htmlspecialchars($selected_pet_type) ?>">
+                    <?php endif; ?>
+                    <button type="submit" class="btn btn-success btn-lg px-4">
+                        <i class="bi bi-search me-2"></i>Найти
+                    </button>
+                </form>
+            </div>
+        </div>
+        
         <?php if (isset($_SESSION['user_id'])): ?>
             <button class="btn btn-success btn-lg px-4" data-bs-toggle="modal" data-bs-target="#createRequestModal">
                 <i class="bi bi-plus-circle me-2"></i>Оставить животное на передержку
@@ -740,7 +860,9 @@ $randomNumber = $_SESSION['hero_image_num'];
                     <div class="col-md-6">
                         <h2 class="fw-bold">Текущие предложения</h2>
                         <p class="text-muted">
-                            <?php if (isset($current_user['city_id']) && !empty($current_user['city_id'])): ?>
+                            <?php if (!empty($search_query)): ?>
+                                Результаты поиска: "<strong><?= htmlspecialchars($search_query) ?></strong>"
+                            <?php elseif (isset($current_user['city_id']) && !empty($current_user['city_id'])): ?>
                                 Заявки из вашего города: <?= htmlspecialchars($current_city_name) ?>
                             <?php else: ?>
                                 Все заявки (выберите город для фильтрации)
@@ -751,26 +873,34 @@ $randomNumber = $_SESSION['hero_image_num'];
                         <!-- Фильтр по типу питомца -->
                         <ul class="nav pet-filter">
                             <li class="nav-item">
-                                <a class="nav-link <?= $selected_pet_type === 'all' ? 'active' : '' ?>" href="?pet_type=all">Все</a>
+                                <a class="nav-link <?= $selected_pet_type === 'all' ? 'active' : '' ?>" href="<?= $filter_base_url ?>pet_type=all">Все</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link <?= $selected_pet_type === 'cat' ? 'active' : '' ?>" href="?pet_type=cat">
+                                <a class="nav-link <?= $selected_pet_type === 'cat' ? 'active' : '' ?>" href="<?= $filter_base_url ?>pet_type=cat">
                                     <i class="bi bi-cat me-1"></i>Кошки
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link <?= $selected_pet_type === 'dog' ? 'active' : '' ?>" href="?pet_type=dog">
+                                <a class="nav-link <?= $selected_pet_type === 'dog' ? 'active' : '' ?>" href="<?= $filter_base_url ?>pet_type=dog">
                                     <i class="bi bi-dog me-1"></i>Собаки
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link <?= $selected_pet_type === 'other' ? 'active' : '' ?>" href="?pet_type=other">
+                                <a class="nav-link <?= $selected_pet_type === 'other' ? 'active' : '' ?>" href="<?= $filter_base_url ?>pet_type=other">
                                     <i class="bi bi-question-circle me-1"></i>Другие
                                 </a>
                             </li>
                         </ul>
                     </div>
                 </div>
+
+                <?php if (!empty($search_query)): ?>
+                    <div class="search-results-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Найдено заявок: <strong><?= count($requests) ?></strong> по запросу "<strong><?= htmlspecialchars($search_query) ?></strong>"
+                        <a href="index.php" class="btn btn-sm btn-outline-success ms-3">Сбросить поиск</a>
+                    </div>
+                <?php endif; ?>
 
                 <!-- Карточки с предложениями -->
                 <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
@@ -846,7 +976,9 @@ $randomNumber = $_SESSION['hero_image_num'];
                         <div class="col-12">
                             <div class="alert alert-info text-center">
                                 <i class="bi bi-info-circle me-2"></i>
-                                <?php if ($selected_pet_type !== 'all'): ?>
+                                <?php if (!empty($search_query)): ?>
+                                    По вашему запросу "<strong><?= htmlspecialchars($search_query) ?></strong>" ничего не найдено. Попробуйте изменить поисковый запрос.
+                                <?php elseif ($selected_pet_type !== 'all'): ?>
                                     Нет заявок по выбранному фильтру. Попробуйте изменить параметры поиска.
                                 <?php elseif (isset($current_user['city_id']) && !empty($current_user['city_id'])): ?>
                                     В вашем городе пока нет активных заявок.
@@ -962,86 +1094,134 @@ $randomNumber = $_SESSION['hero_image_num'];
         const customPriceCheck = document.getElementById('customPriceCheck');
         const customPriceInput = document.getElementById('customPriceInput');
         
-        priceSlider.addEventListener('input', function() {
-            priceValue.textContent = this.value;
-        });
+        if (priceSlider) {
+            priceSlider.addEventListener('input', function() {
+                priceValue.textContent = this.value;
+            });
+        }
         
-        customPriceCheck.addEventListener('change', function() {
-            if (this.checked) {
-                priceSlider.disabled = true;
-                customPriceInput.style.display = 'block';
-                customPriceInput.value = priceSlider.value;
-                priceValue.textContent = customPriceInput.value;
-                
-                customPriceInput.addEventListener('input', function() {
-                    priceValue.textContent = this.value;
-                });
-            } else {
-                priceSlider.disabled = false;
-                customPriceInput.style.display = 'none';
-                priceValue.textContent = priceSlider.value;
+        if (customPriceCheck) {
+            customPriceCheck.addEventListener('change', function() {
+                if (this.checked) {
+                    priceSlider.disabled = true;
+                    customPriceInput.style.display = 'block';
+                    customPriceInput.value = priceSlider.value;
+                    priceValue.textContent = customPriceInput.value;
+                    
+                    customPriceInput.addEventListener('input', function() {
+                        priceValue.textContent = this.value;
+                    });
+                } else {
+                    priceSlider.disabled = false;
+                    customPriceInput.style.display = 'none';
+                    priceValue.textContent = priceSlider.value;
+                }
+            });
+        }
+        
+        // Функциональность поисковой строки
+        const searchInput = document.getElementById('searchInput');
+        const clearSearch = document.getElementById('clearSearch');
+        
+        if (searchInput) {
+            // Показываем/скрываем кнопку очистки
+            searchInput.addEventListener('input', function() {
+                if (this.value.trim() !== '') {
+                    clearSearch.style.display = 'block';
+                } else {
+                    clearSearch.style.display = 'none';
+                }
+            });
+            
+            // Поиск при нажатии Enter
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('searchForm').submit();
+                }
+            });
+        }
+        
+        if (clearSearch) {
+            // Очистка поискового запроса
+            clearSearch.addEventListener('click', function() {
+                searchInput.value = '';
+                clearSearch.style.display = 'none';
+                document.getElementById('searchForm').submit();
+            });
+            
+            // Инициализация отображения кнопки очистки при загрузке
+            if (searchInput && searchInput.value.trim() !== '') {
+                clearSearch.style.display = 'block';
             }
-        });
+        }
         
         // Обработка модального окна с контактами
         const ownerContactsModal = document.getElementById('ownerContactsModal');
-        ownerContactsModal.addEventListener('show.bs.modal', function (event) {
-            const button = event.relatedTarget;
-            const telegram = button.getAttribute('data-telegram');
-            const phone = button.getAttribute('data-phone');
-            const petId = button.getAttribute('data-pet-id');
-            
-            // Заполняем данные в модальном окне
-            const telegramElement = document.getElementById('telegramContact');
-            const phoneElement = document.getElementById('phoneContact');
-            const copyPhoneBtn = document.getElementById('copyPhoneBtn');
-            const petIdInput = document.getElementById('applicationPetId');
-            
-            if (telegram) {
-                // Форматируем телеграм для отображения
-                const telegramUsername = telegram.replace('https://t.me/', '');
-                telegramElement.innerHTML = '<a href="' + telegram + '" target="_blank">@' + telegramUsername + '</a>';
-            } else {
-                telegramElement.textContent = 'Не указан';
-            }
-            
-            if (phone) {
-                phoneElement.textContent = phone;
-                copyPhoneBtn.style.display = 'inline-block';
-                copyPhoneBtn.setAttribute('data-phone', phone);
-            } else {
-                phoneElement.textContent = 'Не указан';
-                copyPhoneBtn.style.display = 'none';
-            }
-            
-            petIdInput.value = petId;
-        });
+        if (ownerContactsModal) {
+            ownerContactsModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const telegram = button.getAttribute('data-telegram');
+                const phone = button.getAttribute('data-phone');
+                const petId = button.getAttribute('data-pet-id');
+                
+                // Заполняем данные в модальном окне
+                const telegramElement = document.getElementById('telegramContact');
+                const phoneElement = document.getElementById('phoneContact');
+                const copyPhoneBtn = document.getElementById('copyPhoneBtn');
+                const petIdInput = document.getElementById('applicationPetId');
+                
+                if (telegram) {
+                    // Форматируем телеграм для отображения
+                    const telegramUsername = telegram.replace('https://t.me/', '');
+                    telegramElement.innerHTML = '<a href="' + telegram + '" target="_blank">@' + telegramUsername + '</a>';
+                } else {
+                    telegramElement.textContent = 'Не указан';
+                }
+                
+                if (phone) {
+                    phoneElement.textContent = phone;
+                    copyPhoneBtn.style.display = 'inline-block';
+                    copyPhoneBtn.setAttribute('data-phone', phone);
+                } else {
+                    phoneElement.textContent = 'Не указан';
+                    copyPhoneBtn.style.display = 'none';
+                }
+                
+                if (petIdInput) {
+                    petIdInput.value = petId;
+                }
+            });
+        }
         
         // Функция копирования номера телефона
-        document.getElementById('copyPhoneBtn').addEventListener('click', function() {
-            const phone = this.getAttribute('data-phone');
-            
-            // Создаем временный элемент textarea для копирования
-            const tempTextArea = document.createElement('textarea');
-            tempTextArea.value = phone;
-            document.body.appendChild(tempTextArea);
-            tempTextArea.select();
-            
-            try {
-                const successful = document.execCommand('copy');
-                if (successful) {
-                    // Показываем уведомление об успешном копировании
-                    const toast = new bootstrap.Toast(document.getElementById('copyToast'));
-                    toast.show();
-                } else {
-                    console.error('Не удалось скопировать номер');
+        const copyPhoneBtn = document.getElementById('copyPhoneBtn');
+        if (copyPhoneBtn) {
+            copyPhoneBtn.addEventListener('click', function() {
+                const phone = this.getAttribute('data-phone');
+                
+                // Создаем временный элемент textarea для копирования
+                const tempTextArea = document.createElement('textarea');
+                tempTextArea.value = phone;
+                document.body.appendChild(tempTextArea);
+                tempTextArea.select();
+                
+                try {
+                    const successful = document.execCommand('copy');
+                    if (successful) {
+                        // Показываем уведомление об успешном копировании
+                        const toast = new bootstrap.Toast(document.getElementById('copyToast'));
+                        toast.show();
+                    } else {
+                        console.error('Не удалось скопировать номер');
+                    }
+                } catch (err) {
+                    console.error('Ошибка при копировании: ', err);
                 }
-            } catch (err) {
-                console.error('Ошибка при копировании: ', err);
-            }
-            
-            document.body.removeChild(tempTextArea);
-        });
+                
+                document.body.removeChild(tempTextArea);
+            });
+        }
         
         // Инициализация tooltips
         var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
@@ -1158,7 +1338,10 @@ $randomNumber = $_SESSION['hero_image_num'];
         <?php if (isset($_SESSION['user_id'])): ?>
             const cities = <?= json_encode($cities) ?>;
             document.addEventListener('DOMContentLoaded', function() {
-                autocomplete(document.getElementById("cityInput"), cities);
+                const cityInput = document.getElementById("cityInput");
+                if (cityInput) {
+                    autocomplete(cityInput, cities);
+                }
             });
         <?php endif; ?>
     </script>
